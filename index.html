@@ -1,0 +1,2478 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./assets/tmslog1.png">
+    <title>TMS Quotation Creator</title>
+<script src="./jspdf.umd.min.js"></script>
+<script src="./html2canvas.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        .page-break{
+  page-break-before: always;
+  break-before: page;
+}
+
+
+.logo img{
+
+    max-height:70px;
+
+    width:auto;
+
+    display:block;
+}
+
+.company-details{
+
+    text-align:right;
+
+    line-height:1.5;
+}
+
+.company-details h2{
+
+    margin:0 0 6px;
+
+    font-size:28px;
+}
+
+.company-details p{
+
+    margin:2px 0;
+
+    font-size:13px;
+}
+        :root {
+            --blue: #1a4fa0;
+            --blue-light: #eff6ff;
+            --blue-mid: #2563eb;
+            --green: #166534;
+            --green-light: #f0fdf4;
+            --dark: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.1);
+            --radius: 10px;
+            --font: "DM Sans", sans-serif;
+            --mono: "DM Mono", monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 28px 16px 80px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--blue);
+            /* margin-bottom: 28px; */
+            letter-spacing: -0.02em;
+        }
+
+        .page-title span {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .editor {
+            max-width: 1100px;
+            margin: 0 auto 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .editor-section {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbff;
+        }
+
+        .section-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--blue);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .section-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--blue);
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-row.cols-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .form-row.cols-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-row.cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        label.field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        label.field input {
+            font-family: var(--font);
+            font-size: 0.88rem;
+            font-weight: 400;
+            color: var(--dark);
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 12px;
+            background: #fafafa;
+            width: 100%;
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        label.field input:focus {
+            outline: none;
+            border-color: var(--blue-mid);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .items-header {
+            display: grid;
+            grid-template-columns: 48px 150px 1fr 90px 110px 90px 110px 110px 100px 48px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+
+        .items-header span {
+            padding: 11px 8px;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .items-header span:last-child {
+            border-right: none;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 48px 150px 1fr 90px 110px 90px 110px 110px 100px 48px;
+            border: 1px solid var(--border);
+            border-top: none;
+            background: var(--white);
+            transition: background 0.15s;
+        }
+
+        .item-row:hover {
+            background: #fafcff;
+        }
+
+        .item-row:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        .sno-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--blue);
+            font-family: var(--mono);
+            border-right: 1px solid var(--border);
+            background: var(--blue-light);
+        }
+
+        .item-row input {
+            font-family: var(--font);
+            font-size: 0.82rem;
+            color: var(--dark);
+            border: none;
+            border-right: 1px solid var(--border);
+            padding: 10px 8px;
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            min-height: 48px;
+            outline: none;
+            transition: background 0.15s;
+        }
+
+        .item-row input:focus {
+            background: #f0f7ff;
+        }
+
+        .item-row input.r {
+            text-align: right;
+        }
+
+        .item-row input.calc {
+            background: var(--green-light);
+            color: var(--green);
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+
+        .item-row input.calc:focus {
+            background: #dcfce7;
+        }
+
+        .btn-del {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #ef4444;
+            font-size: 1.1rem;
+            padding: 0;
+            transition:
+                background 0.15s,
+                color 0.15s;
+        }
+
+        .btn-del:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+
+        .btn-add {
+            background: var(--blue-light);
+            color: var(--blue-mid);
+            border: 1.5px dashed #93c5fd;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            background: #dbeafe;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+            padding: 11px 28px;
+            box-shadow: 0 2px 8px rgba(26, 79, 160, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        .btn-pdf {
+            background: #166534;
+            color: #fff;
+            padding: 11px 28px;
+            box-shadow: 0 2px 8px rgba(22, 101, 52, 0.22);
+        }
+
+        .btn-pdf:hover {
+            background: #14532d;
+            transform: translateY(-1px);
+        }
+
+        .btn-pdf:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 16px 20px;
+            background: #f8faff;
+            border-top: 1px solid var(--border);
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+
+        .total-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.9rem;
+        }
+
+        .total-bar .label {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .total-bar .value {
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--green);
+            background: var(--green-light);
+            padding: 5px 14px;
+            border-radius: 6px;
+            border: 1px solid #bbf7d0;
+            min-width: 130px;
+            text-align: right;
+        }
+
+        #preview-wrap {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════════
+   QUOTATION OUTPUT — fixed at exactly A4 width
+   A4 @ 96dpi = 794px wide (210mm × 3.7795px/mm)
+   We use 794px so html2canvas → PDF is 1:1
+═══════════════════════════════════════════════ */
+        #quotation-output {
+            display: none;
+            background: #fff;
+            width: 794px;
+            /* ← exact A4 width at 96 dpi */
+            margin: 0 auto;
+            font-family: "DM Sans", Arial, sans-serif;
+            font-size: 11px;
+            color: #111827;
+            /* No border/shadow — keeps canvas capture clean and edge-to-edge */
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px 12px;
+            background: #fff;
+            
+        }
+
+        .q-logo-wrap img {
+            width: 100px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .q-co-info {
+            text-align: right;
+            font-size: 9.5px;
+            color: #374151;
+            line-height: 1.75;
+        }
+
+        .q-co-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a4fa0;
+            margin-bottom: 2px;
+        }
+
+        .custom-border {
+            width: 750px;
+            margin: 0 auto;
+            border-bottom: 3px solid #1a4fa0;
+        }
+
+        .q-body {
+            padding: 13px 20px 0;
+        }
+
+        .q-to-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .q-to-box {
+            flex: 1.3;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 9px 12px;
+        }
+
+        .q-meta-box {
+            flex: 1;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 7px 10px;
+        }
+
+        .q-box-label {
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #1a4fa0;
+            margin-bottom: 5px;
+        }
+
+        .q-to-name {
+            font-weight: 700;
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+
+        .q-to-addr {
+            font-size: 9.5px;
+            color: #374151;
+            line-height: 1.6;
+        }
+
+        .q-meta-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2.5px 0;
+            font-size: 9.5px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .q-meta-row:last-child {
+            border-bottom: none;
+        }
+
+        .q-meta-key {
+            color: #6b7280;
+        }
+
+        .q-meta-val {
+            font-weight: 700;
+            color: #111827;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        .q-subject {
+            background: #eff6ff;
+            border-left: 3px solid #1a4fa0;
+            padding: 7px 12px;
+            font-weight: 700;
+            font-size: 10px;
+            margin-bottom: 12px;
+            color: #1a4fa0;
+        }
+
+        /* Table — column widths tuned for 794px */
+        .q-table-wrapper {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .q-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 9px;
+            border: 1px solid #cfcfcf;
+        }
+
+        .q-table thead th {
+            background: #1a4fa0;
+            color: #fff;
+            padding: 7px 4px;
+            text-align: center;
+            font-size: 8px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            line-height: 1.3;
+            vertical-align: middle;
+        }
+
+        .q-table tbody td {
+            padding: 6px 4px;
+            border: 1px solid #ececec;
+            vertical-align: middle;
+            line-height: 1.4;
+            word-break: break-word;
+            font-size: 8.5px;
+        }
+
+        .q-table tbody tr:nth-child(even) td {
+            background: #f9fafb;
+        }
+
+        .q-table .r {
+            text-align: right;
+        }
+
+        .q-table .c {
+            text-align: center;
+        }
+
+        .q-table td.sno {
+            text-align: center;
+            font-weight: 700;
+            color: #1a4fa0;
+        }
+
+        .q-table th:nth-child(1) {
+            width: 4%;
+        }
+
+        .q-table th:nth-child(2) {
+            width: 14%;
+        }
+
+        .q-table th:nth-child(3) {
+            width: 26%;
+        }
+
+        .q-table th:nth-child(4) {
+            width: 6%;
+        }
+
+        .q-table th:nth-child(5) {
+            width: 10%;
+        }
+
+        .q-table th:nth-child(6) {
+            width: 7%;
+        }
+
+        .q-table th:nth-child(7) {
+            width: 10%;
+        }
+
+        .q-table th:nth-child(8) {
+            width: 11%;
+        }
+
+        .q-table th:nth-child(9) {
+            width: 12%;
+        }
+
+        .q-table tfoot td {
+            padding: 7px 5px;
+            border: 1px solid #dcdcdc;
+            font-weight: 700;
+            font-size: 9.5px;
+            background: #eff6ff;
+            color: #1a4fa0;
+        }
+
+        .q-terms {
+            margin: 12px 0 0;
+            padding: 9px 12px;
+            background: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 9.5px;
+            color: #374151;
+        }
+
+        .q-terms b {
+            color: #111827;
+        }
+
+        .q-terms-t {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+
+        .q-terms-row {
+            display: flex;
+            gap: 6px;
+            font-size: 9.5px;
+            margin-bottom: 2px;
+        }
+
+        .q-terms-key {
+            color: #6b7280;
+            min-width: 100px;
+        }
+
+        .q-terms-val {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .sign {
+            text-align: center;
+            padding-top: 16px;
+            font-size: 9.5px;
+        }
+
+        .sign h3 {
+            font-weight: 600;
+            font-size: 9.5px;
+            margin-bottom: 2px;
+        }
+
+        .sign h4 {
+            font-weight: 500;
+            font-size: 9px;
+            color: #374151;
+        }
+
+        .q-footer {
+            background: #fff;
+            padding: 10px 20px 14px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 12px;
+        }
+
+        .q-footer-lbl {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .q-brands {
+            display: flex;
+            justify-content: center;
+        }
+
+        .q-brands img {
+            width: 300px;
+            max-width: 100%;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        #loading-overlay.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 46px;
+            height: 46px;
+            border: 4px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 900px) {
+
+            .items-header,
+            .item-row {
+                grid-template-columns: 40px 120px 1fr 80px 90px 80px 90px 90px 80px 40px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .items-header {
+                display: none;
+            }
+
+            .item-row {
+                grid-template-columns: 1fr 1fr;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                margin-bottom: 8px;
+            }
+
+            .form-row.cols-2,
+            .form-row.cols-3 {
+                grid-template-columns: 1fr;
+            }
+
+            #quotation-output {
+                width: 100%;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <span>Generating PDF, please wait…</span>
+    </div>
+    <div class="q-logo-wrap" style="display:flex;justify-content: space-between;align-items:center;padding-bottom: 25px;">
+            <img src="./assets/tmslogo.png" alt="TMS Logo" onerror="this.style.display = 'none'" />
+          <div style="display: flex;gap: 10px;justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" type="button" onclick="showSection('create-section')">📝 Create Quotation </button>
+                <button class="btn btn-pdf" type="button" onclick="showSection('completed-section');loadCompletedQuotations();">📂 Completed Quotations</button>
+                <button class="btn" type="button" style="background:#f59e0b;color:#fff;" onclick="document.getElementById('pdf-upload-input').click()">📤 Load From PDF</button>
+                <input type="file" id="pdf-upload-input" accept="application/pdf" style="display:none" onchange="handleQuotationPdfUpload(this.files[0]); this.value='';" />
+          </div>
+    </div>
+
+    <!-- ── Backup / Restore data to laptop or phone storage ── -->
+    <div style="max-width:1100px;margin:0 auto 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn" type="button" style="background:#0f172a;color:#fff;" onclick="exportBackup()">💾 Backup Data to Device</button>
+        <button class="btn" type="button" style="background:#334155;color:#fff;" onclick="document.getElementById('backup-upload-input').click()">📥 Restore Backup</button>
+        <input type="file" id="backup-upload-input" accept="application/json" style="display:none" onchange="handleRestoreBackup(this.files[0]); this.value='';" />
+    </div>
+   
+
+    <!-- ******************************************************************************************* -->
+    <!-- TOP NAVIGATION -->
+    <!-- COMPLETED QUOTATIONS SECTION -->
+    <div id="completed-section" style="display: none; max-width: 1100px; margin: 30px auto">
+        <div class="editor-section">
+            <div class="section-head">
+                <div class="section-icon">📂</div>
+                <div class="section-label">Completed Quotations</div>
+            </div>
+            <div class="section-body">
+                <input type="text" id="searchQuotation" placeholder="Search quotation..." style=" width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px;" onkeyup="loadCompletedQuotations()" />
+                <div id="completed-list"></div>
+            </div>
+        </div>
+    </div>
+    <!-- ************************************************************************************************ -->
+    <div id="create-section">
+        <div class="editor">
+            <!-- Customer -->
+            <div class="editor-section">
+                <div class="section-head">
+                    <div class="section-icon">👤</div>
+                    <div class="section-label">To — Customer Details</div>
+                </div>
+                <div class="section-body">
+                    <div class="form-row cols-1">
+                        <label class="field">Company Name<input type="text" id="to-name" list="customer-list"
+                                autocomplete="off" onchange="applyCustomerIfKnown()"
+                                value="Euro Cast Engineering Private Limited" /></label>
+                        <datalist id="customer-list"></datalist>
+                    </div>
+                    <div class="form-row cols-1">
+                        <label class="field">Address Line 1<input type="text" id="to-addr1"
+                                value="S.F. No. 8, Kariyampalayam Village" /></label>
+                    </div>
+                    <div class="form-row cols-2">
+                        <label class="field">Address Line 2<input type="text" id="to-addr2"
+                                value="Annur, Coimbatore – 641653" /></label>
+                        <label class="field">State / Country<input type="text" id="to-state"
+                                value="Tamil Nadu, India" /></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotation Details -->
+            <div class="editor-section">
+                <div class="section-head">
+                    <div class="section-icon">📋</div>
+                    <div class="section-label">Quotation Details</div>
+                </div>
+                <div class="section-body">
+                    <div class="form-row cols-3">
+                        <label class="field">Quotation No.<input type="text" id="meta-no"
+                                placeholder="QT-2025-001" /></label>
+                        <label class="field">Date<input type="date" id="meta-date" /></label>
+                        <label class="field">Enq. Date<input type="date" id="meta-date1" /></label>
+                    </div>
+                    <div class="form-row cols-2">
+                        <label class="field">Kind Attn<input type="text" id="meta-attn"
+                                placeholder="Mr. / Ms. Name" /></label>
+                        <label class="field">Designation<input type="text" id="meta-desig"
+                                placeholder="Designation" /></label>
+                        <label class="field">Enquiry Ref.<input type="text" id="meta-enq"
+                                placeholder="Enq. Ref. No." /></label>
+                    </div>
+                    <div class="form-row cols-1">
+                        <label class="field">Subject<input type="text" id="meta-subject"
+                                value="Quotation for ZECHA Solid Carbide Special Drill &amp; Endmills" /></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="editor-section">
+                <div class="section-head">
+                    <div class="section-icon">📦</div>
+                    <div class="section-label">Line Items</div>
+                </div>
+                <div class="section-body" style="padding-bottom: 0">
+                    <div style="overflow-x: auto">
+                        <div class="items-header">
+                            <span>No.</span><span>Product Code</span><span>Specification</span>
+                            <span>MOQ</span><span>List Price</span><span>Disc %</span>
+                            <span>Net Price</span><span>Total Rate</span><span>Delivery</span><span></span>
+                        </div>
+                        <div id="items-container"></div>
+                    </div>
+                    <div style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 12px 0 16px;
+              ">
+                        <button class="btn btn-add" onclick="addItem()">
+                            ＋ Add Item
+                        </button>
+                       
+                        <div class="total-bar">
+                             <span class="label">Total MOQ</span>
+                            <span class="value" id="editor-total-moq">0</span>
+
+                            <span class="label">Grand Total</span>
+                            <span class="value" id="editor-grand-total">₹ 0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="editor-section">
+                <div class="section-head">
+                    <div class="section-icon">📝</div>
+                    <div class="section-label">Terms of Supply</div>
+                </div>
+                <div class="section-body">
+                    <div class="form-row cols-3">
+                        <label class="field">Sales Tax<input type="text" id="terms-tax" value="18% GST Extra" /></label>
+                        <label class="field">Payment Terms<input type="text" id="terms-payment"
+                                value="100% Advance" /></label>
+                        <label class="field">Validity<input type="text" id="terms-validity2" value="15 Days" /></label>
+                        <label class="field">Delivery Charges<input type="text" id="terms-delivery"
+                                value="Extra @Actuals" /></label>
+                    </div>
+                    <div class="form-row cols-3" style="margin-top: 6px">
+                        <label class="field">Company (Signatory)<input type="text" id="sign-company"
+                                value="Tulips Machining Solutions" /></label>
+                        <label class="field">Authorised By (Name)<input type="text" id="sign-name"
+                                value="Keshav Prasath B S" /></label>
+                        <label class="field">Designation<input type="text" id="sign-designation"
+                                value="Sales &amp; Application Engineer" /></label>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="generateQuotation()">
+                        ⚡ Generate Preview
+                    </button>
+                    <button class="btn btn-pdf" id="pdf-btn" onclick="downloadPDF()" disabled>
+                        ↓ Download PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="saveQuotation()">
+                        💾 Save Quotation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- PREVIEW -->
+    <div id="preview-wrap">
+        <div id="quotation-output">
+<div  id="quotation-main-content">
+            <div class="q-header">
+                <div class="q-logo-wrap">
+                    <img src="./assets/tmslogo.png" alt="TMS Logo" onerror="this.style.display = 'none'" />
+                </div>
+                <div class="q-co-info">
+                    <div class="q-co-name">TULIPS MACHINING SOLUTIONS</div>
+                    <div>SF No 244, Palkarathottam, Opp. Sri Vignesh Nagar,</div>
+                    <div>
+                        Jeeva Nagar, Cheran Managar, Villankurichi, Coimbatore – 641 035
+                    </div>
+                    <div>
+                        <b>Phone:</b> +91-0422 316 1934 &nbsp;|&nbsp;
+                        <b>Mobile:</b> 6379510936 / 7845843225
+                    </div>
+                    <div><b>E-Mail:</b> uthaya@tulipsmachining.com</div>
+                    <div><b>GST No:</b> 33BRHPA9794E1ZO</div>
+                </div>
+            </div>
+            <div class="custom-border"></div>
+            <div class="q-body">
+                <div class="q-to-meta">
+                    <div class="q-to-box">
+                        <div class="q-box-label">To</div>
+                        <div class="q-to-name" id="q-to-name"></div>
+                        <div class="q-to-addr" id="q-to-addr"></div>
+                    </div>
+                    <div class="q-meta-box">
+                        <div class="q-box-label">Quotation Info</div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Quotation No.</span><span class="q-meta-val"
+                                id="q-meta-no">—</span>
+                        </div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Date</span><span class="q-meta-val" id="q-meta-date">—</span>
+                        </div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Enq. Date</span><span class="q-meta-val" id="q-meta-date1">—</span>
+                        </div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Kind Attn</span><span class="q-meta-val" id="q-meta-attn">—</span>
+                        </div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Designation</span><span class="q-meta-val"
+                                id="q-meta-desig">—</span>
+                        </div>
+                        <div class="q-meta-row">
+                            <span class="q-meta-key">Enq. Ref.</span><span class="q-meta-val" id="q-meta-enq">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="q-subject">Sub: <span id="q-subject"></span></div>
+
+                <div class="q-table-wrapper">
+                    <table class="q-table">
+                        <thead>
+                            <tr>
+                                <th class="c">S.No</th>
+                                <th>Product Code</th>
+                                <th>Item Specification</th>
+                                <th class="r">MOQ</th>
+                                <th class="r">List Price</th>
+                                <th class="r">Disc %</th>
+                                <th class="r">Net Price</th>
+                                <th class="r">Total Rate</th>
+                                <th class="r">Delivery</th>
+                            </tr>
+                        </thead>
+<tbody id="q-items"></tbody>
+
+<tfoot>
+    <tr>
+       
+    </tr>
+
+    <tr>
+         <td colspan="3" class="r" style="font-weight:700;color:#1a4fa0;">
+            Total MOQ
+        </td>
+        <td id="q-total-moq" class="r" style="font-weight:700;color:#166534;"></td>
+
+        <td colspan="3" class="r" style="font-weight:700;color:#1a4fa0;">
+            Grand Total
+        </td>
+        <td id="q-total" class="r" style="font-weight:700;color:#166534;"></td>
+        <td></td>
+    </tr>
+</tfoot>
+                    </table>
+                </div>
+
+                <div class="q-terms">
+                    <b>Terms of Supply</b>
+                    <div class="q-terms-t">
+                        <div>
+                            <div class="q-terms-row">
+                                <span class="q-terms-key">Sales Tax</span><span class="q-terms-val">: <span
+                                        id="q-tax"></span></span>
+                            </div>
+                            <div class="q-terms-row">
+                                <span class="q-terms-key">Payment</span><span class="q-terms-val">: <span
+                                        id="q-payment"></span></span>
+                            </div>
+                            <div class="q-terms-row">
+                                <span class="q-terms-key">Validity</span><span class="q-terms-val">: <span
+                                        id="q-validity2"></span></span>
+                            </div>
+                            <div class="q-terms-row">
+                                <span class="q-terms-key">Delivery Charges</span><span class="q-terms-val">: <span
+                                        id="q-delivery"></span></span>
+                            </div>
+                        </div>
+                        <div class="sign">
+                            <h3>For <span id="q-sign-company"></span></h3>
+                            <h4 id="q-sign-name"></h4>
+                            <h4 id="q-sign-designation"></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+</div>
+        <div class="q-footer" id="quotation-footer">
+                <div class="q-footer-lbl">Authorised Distributor</div>
+                <div class="q-brands">
+                    <img style="height: 80px !important;" src="./assets/logoss.png" alt="Distributor Logos" onerror="this.style.display = 'none'" />
+                </div>
+            </div>
+        </div>
+        <!-- /quotation-output -->
+    </div>
+    <!-- /preview-wrap -->
+
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        /* =========================================
+  SECTION SWITCH
+  ========================================= */
+
+        function showSection(sectionId) {
+            document.getElementById("create-section").style.display = "none";
+
+            document.getElementById("completed-section").style.display = "none";
+
+            document.getElementById(sectionId).style.display = "block";
+        }
+
+        /* =========================================
+  SAVE QUOTATION
+  ========================================= */
+
+        function collectQuotationData() {
+            return {
+                id: editingQuotationId || Date.now(),
+
+                customer: v("to-name"),
+
+                addr1: v("to-addr1"),
+
+                addr2: v("to-addr2"),
+
+                state: v("to-state"),
+
+                quotationNo: v("meta-no"),
+
+                date: v("meta-date"),
+
+                enquiryDate: v("meta-date1"),
+
+                attention: v("meta-attn"),
+
+                designation: v("meta-desig"),
+
+                enquiryRef: v("meta-enq"),
+
+                subject: v("meta-subject"),
+
+                items: items,
+
+                terms: {
+                    tax: v("terms-tax"),
+
+                    payment: v("terms-payment"),
+
+                    validity: v("terms-validity2"),
+
+                    delivery: v("terms-delivery"),
+                },
+
+                sign: {
+                    company: v("sign-company"),
+
+                    name: v("sign-name"),
+
+                    designation: v("sign-designation"),
+                },
+
+                createdAt: new Date().toISOString(),
+
+                expiry: new Date().setFullYear(new Date().getFullYear() + 50),
+            };
+        }
+
+        function saveQuotation() {
+            const quotationData = collectQuotationData();
+
+            let quotations =
+                JSON.parse(localStorage.getItem("completedQuotations")) || [];
+
+            /* upsert by id — works whether this record already exists locally
+               (normal edit) or was just loaded from an uploaded PDF / another
+               device and doesn't exist here yet (would previously be silently
+               dropped) */
+            const idx = quotations.findIndex((q) => q.id === quotationData.id);
+            if (idx > -1) {
+                quotations[idx] = quotationData;
+            } else {
+                quotations.push(quotationData);
+            }
+
+            localStorage.setItem("completedQuotations", JSON.stringify(quotations));
+
+            upsertCustomerDirectory(quotationData);
+
+            editingQuotationId = null;
+
+            alert("Quotation Saved Successfully ✅");
+
+            loadCompletedQuotations();
+        }
+
+        /* =========================================
+  CUSTOMER DIRECTORY — remembers each customer's
+  address/attention so it can auto-fill next time
+  ========================================= */
+
+        function upsertCustomerDirectory(q) {
+            if (!q.customer) return;
+
+            const dir = JSON.parse(localStorage.getItem("customerDirectory")) || {};
+
+            dir[q.customer] = {
+                addr1: q.addr1 || "",
+                addr2: q.addr2 || "",
+                state: q.state || "",
+                attention: q.attention || "",
+                designation: q.designation || "",
+            };
+
+            localStorage.setItem("customerDirectory", JSON.stringify(dir));
+
+            renderCustomerDatalist();
+        }
+
+        function renderCustomerDatalist() {
+            const dl = document.getElementById("customer-list");
+            if (!dl) return;
+
+            const dir = JSON.parse(localStorage.getItem("customerDirectory")) || {};
+
+            dl.innerHTML = Object.keys(dir)
+                .sort()
+                .map((name) => '<option value="' + esc(name) + '"></option>')
+                .join("");
+        }
+
+        function applyCustomerIfKnown() {
+            const dir = JSON.parse(localStorage.getItem("customerDirectory")) || {};
+            const name = v("to-name").trim();
+            const c = dir[name];
+            if (!c) return;
+
+            document.getElementById("to-addr1").value = c.addr1 || "";
+            document.getElementById("to-addr2").value = c.addr2 || "";
+            document.getElementById("to-state").value = c.state || "";
+            if (c.attention) document.getElementById("meta-attn").value = c.attention;
+            if (c.designation) document.getElementById("meta-desig").value = c.designation;
+        }
+
+        /* =========================================
+  LOAD COMPLETED QUOTATIONS
+  ========================================= */
+
+        function loadCompletedQuotations() {
+            cleanupExpiredQuotations();
+
+            const search = document
+                .getElementById("searchQuotation")
+                .value.toLowerCase();
+
+            let quotations =
+                JSON.parse(localStorage.getItem("completedQuotations")) || [];
+
+            quotations = quotations.filter(
+                (q) =>
+                    q.customer.toLowerCase().includes(search) ||
+                    q.quotationNo.toLowerCase().includes(search),
+            );
+
+            const container = document.getElementById("completed-list");
+
+            container.innerHTML = "";
+
+            if (!quotations.length) {
+                container.innerHTML = "<p>No quotations found.</p>";
+
+                return;
+            }
+
+            quotations.reverse().forEach((q) => {
+                container.innerHTML += `
+
+      <div style="
+        border:1px solid #ddd;
+        border-radius:10px;
+        padding:18px;
+        margin-bottom:15px;
+        background:#fff;
+      ">
+
+        <h3 style="
+          margin-bottom:8px;
+          color:#1a4fa0;
+        ">
+          ${q.quotationNo}
+        </h3>
+
+        <p>
+          <b>Customer:</b>
+          ${q.customer}
+        </p>
+
+        <p>
+          <b>Date:</b>
+          ${q.date}
+        </p>
+
+        <p>
+          <b>Subject:</b>
+          ${q.subject}
+        </p>
+
+        <div style="
+          margin-top:15px;
+          display:flex;
+          gap:10px;
+          flex-wrap:wrap;
+        ">
+
+          <button
+            class="btn btn-primary"
+            onclick="editQuotation(${q.id})">
+            ✏ Edit
+          </button>
+
+          <button
+            class="btn btn-pdf"
+            onclick="downloadSavedQuotation(${q.id})">
+            ⬇ Download
+          </button>
+
+          <button
+            class="btn"
+            style="
+              background:#ef4444;
+              color:#fff;
+            "
+            onclick="deleteQuotation(${q.id})">
+            🗑 Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+            });
+        }
+
+        /* =========================================
+  EDIT QUOTATION
+  ========================================= */
+
+        /* =========================================
+  APPLY QUOTATION DATA TO THE FORM
+  Shared by editQuotation() (loading a saved
+  quotation) and handleQuotationPdfUpload()
+  (loading data recovered from an uploaded PDF)
+  ========================================= */
+
+        function applyQuotationData(q) {
+            document.getElementById("to-name").value = q.customer || "";
+
+            document.getElementById("to-addr1").value = q.addr1 || "";
+
+            document.getElementById("to-addr2").value = q.addr2 || "";
+
+            document.getElementById("to-state").value = q.state || "";
+
+            document.getElementById("meta-no").value = q.quotationNo || "";
+
+            document.getElementById("meta-date").value = q.date || "";
+
+            document.getElementById("meta-date1").value = q.enquiryDate || "";
+
+            document.getElementById("meta-attn").value = q.attention || "";
+
+            document.getElementById("meta-desig").value = q.designation || "";
+
+            document.getElementById("meta-enq").value = q.enquiryRef || "";
+
+            document.getElementById("meta-subject").value = q.subject || "";
+
+            document.getElementById("terms-tax").value = (q.terms && q.terms.tax) || "";
+
+            document.getElementById("terms-payment").value = (q.terms && q.terms.payment) || "";
+
+            document.getElementById("terms-validity2").value = (q.terms && q.terms.validity) || "";
+
+            document.getElementById("terms-delivery").value = (q.terms && q.terms.delivery) || "";
+
+            document.getElementById("sign-company").value = (q.sign && q.sign.company) || "";
+
+            document.getElementById("sign-name").value = (q.sign && q.sign.name) || "";
+
+            document.getElementById("sign-designation").value = (q.sign && q.sign.designation) || "";
+
+            items = q.items || [];
+
+            /* keep the running item-id counter ahead of anything restored,
+               so newly added items never collide with restored ones */
+            itemId = items.reduce((max, i) => Math.max(max, i.id || 0), itemId);
+
+            renderItems();
+        }
+
+        function editQuotation(id) {
+            let quotations =
+                JSON.parse(localStorage.getItem("completedQuotations")) || [];
+
+            const q = quotations.find((x) => x.id === id);
+
+            if (!q) return;
+
+            editingQuotationId = id;
+
+            applyQuotationData(q);
+
+            showSection("create-section");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+            });
+        }
+
+        /* =========================================
+  DELETE QUOTATION
+  ========================================= */
+
+        function deleteQuotation(id) {
+            if (!confirm("Delete this quotation?")) return;
+
+            let quotations =
+                JSON.parse(localStorage.getItem("completedQuotations")) || [];
+
+            quotations = quotations.filter((q) => q.id !== id);
+
+            localStorage.setItem("completedQuotations", JSON.stringify(quotations));
+
+            loadCompletedQuotations();
+        }
+
+        /* =========================================
+  AUTO DELETE AFTER 5 YEARS
+  ========================================= */
+
+        function cleanupExpiredQuotations() {
+            let quotations =
+                JSON.parse(localStorage.getItem("completedQuotations")) || [];
+
+            const now = new Date().getTime();
+
+            quotations = quotations.filter((q) => q.expiry > now);
+
+            localStorage.setItem("completedQuotations", JSON.stringify(quotations));
+        }
+
+        /* =========================================
+  DOWNLOAD SAVED QUOTATION
+  ========================================= */
+
+        function downloadSavedQuotation(id) {
+            editQuotation(id);
+
+            generateQuotation();
+
+            setTimeout(() => {
+                downloadPDF();
+            }, 500);
+        }
+
+        let items = [],
+            itemId = 0,
+            editingQuotationId = null;
+
+        /* ── helpers ── */
+        function esc(s) {
+            return (s || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+        function v(id) {
+            const el = document.getElementById(id);
+            return el ? el.value.trim() : "";
+        }
+        function setText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+        function setHTML(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = val;
+        }
+        function fmtDate(raw) {
+            if (!raw) return "—";
+            const d = new Date(raw + "T00:00:00");
+            return d.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+            });
+        }
+
+        /* ── calculations ── */
+        function calcNetPrice(item) {
+            const p = parseFloat(item.unitPrice) || 0,
+                d = parseFloat(item.discount) || 0;
+            return p ? (p - (p * d) / 100).toFixed(2) : "";
+        }
+        function calcTotalRate(item) {
+            const q = parseFloat(item.moq) || 0,
+                np = parseFloat(calcNetPrice(item)) || 0;
+            return q && np ? (q * np).toFixed(2) : "";
+        }
+        function calcGrandTotal() {
+            return items.reduce(
+                (s, item) => s + (parseFloat(calcTotalRate(item)) || 0),
+                0,
+            );
+        }
+        
+function calcTotalMOQ() {
+    return items.reduce((total, item) => {
+        return total + (parseFloat(item.moq) || 0);
+    }, 0);
+}
+        function refreshGrandTotal() {
+            const gt = calcGrandTotal();
+                const totalMOQ = calcTotalMOQ();
+                document.getElementById("editor-total-moq").textContent = totalMOQ;
+            const el = document.getElementById("editor-grand-total");
+            if (el)
+                el.textContent = gt
+                    ? "₹ " + gt.toLocaleString("en-IN", { minimumFractionDigits: 2 })
+                    : "₹ 0.00";
+        }
+
+
+        /* ── items ── */
+        function addItem(productCode, spec, moq, unitPrice, discount, delivery) {
+            const id = ++itemId;
+            items.push({
+                id,
+                productCode: productCode || "",
+                spec: spec || "",
+                moq: moq || "",
+                unitPrice: unitPrice || "",
+                discount: discount || "",
+                delivery: delivery || "",
+            });
+            renderItems();
+        }
+        function removeItem(id) {
+            items = items.filter((i) => i.id !== id);
+            renderItems();
+        }
+
+        function renderItems() {
+            const c = document.getElementById("items-container");
+            c.innerHTML = "";
+            items.forEach(function (item, idx) {
+                const row = document.createElement("div");
+                row.className = "item-row";
+                const np = calcNetPrice(item),
+                    tr = calcTotalRate(item);
+                row.innerHTML =
+                    '<div class="sno-badge">' +
+                    (idx + 1) +
+                    "</div>" +
+                    '<input type="text" placeholder="Product Code" value="' +
+                    esc(item.productCode) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'productCode',this.value)\"/>" +
+                    '<input type="text" placeholder="Specification" value="' +
+                    esc(item.spec) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'spec',this.value)\"/>" +
+                    '<input type="number" class="r" placeholder="MOQ" min="0" value="' +
+                    esc(item.moq) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'moq',this.value)\"/>" +
+                    '<input type="number" class="r" placeholder="Price" min="0" step="0.01" value="' +
+                    esc(item.unitPrice) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'unitPrice',this.value)\"/>" +
+                    '<input type="number" class="r" placeholder="0%" min="0" max="100" step="0.01" value="' +
+                    esc(item.discount) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'discount',this.value)\"/>" +
+                    '<input type="text" class="r calc" placeholder="—" readonly id="np-' +
+                    item.id +
+                    '" value="' +
+                    (np || "") +
+                    '"/>' +
+                    '<input type="text" class="r calc" placeholder="—" readonly id="tr-' +
+                    item.id +
+                    '" value="' +
+                    (tr || "") +
+                    '"/>' +
+                    '<input type="text" placeholder="e.g. 2 Weeks" value="' +
+                    esc(item.delivery) +
+                    '" oninput="upd(' +
+                    item.id +
+                    ",'delivery',this.value)\"/>" +
+                    '<button class="btn-del" title="Remove" onclick="removeItem(' +
+                    item.id +
+                    ')">✕</button>';
+                c.appendChild(row);
+            });
+            refreshGrandTotal();
+        }
+
+        function upd(id, field, val) {
+            const item = items.find((i) => i.id === id);
+            if (!item) return;
+            item[field] = val;
+            const npEl = document.getElementById("np-" + id),
+                trEl = document.getElementById("tr-" + id);
+            const np = calcNetPrice(item),
+                tr = calcTotalRate(item);
+            if (npEl) npEl.value = np || "";
+            if (trEl) trEl.value = tr || "";
+            refreshGrandTotal();
+        }
+
+        /* ── generate preview ── */
+        function generateQuotation() {
+            setText("q-to-name", v("to-name"));
+            const addr = [v("to-addr1"), v("to-addr2"), v("to-state")].filter(
+                Boolean,
+            );
+            setHTML("q-to-addr", addr.map((l) => "<div>" + l + "</div>").join(""));
+            setText("q-meta-no", v("meta-no") || "—");
+            setText("q-meta-date", fmtDate(v("meta-date")));
+            setText("q-meta-date1", fmtDate(v("meta-date1")));
+            setText("q-meta-attn", v("meta-attn") || "—");
+            setText("q-meta-desig", v("meta-desig") || "—");
+            setText("q-meta-enq", v("meta-enq") || "—");
+            setText("q-subject", v("meta-subject"));
+
+            const tbody = document.getElementById("q-items");
+            tbody.innerHTML = "";
+            let grandTotal = 0;
+            let totalMOQ = 0;
+            const fmt = (n) =>
+                n
+                    ? "₹\u202f" +
+                    n.toLocaleString("en-IN", { minimumFractionDigits: 2 })
+                    : "—";
+
+            items.forEach(function (item, idx) {
+                const np = parseFloat(calcNetPrice(item)) || 0;
+                const tr = parseFloat(calcTotalRate(item)) || 0;
+                const up = parseFloat(item.unitPrice) || 0;
+                const disc = parseFloat(item.discount) || 0;
+                grandTotal += tr;
+                totalMOQ += parseFloat(item.moq) || 0;
+                const row = document.createElement("tr");
+                row.innerHTML =
+                    '<td class="sno">' +
+                    (idx + 1) +
+                    "</td>" +
+                    "<td>" +
+                    (item.productCode || "—") +
+                    "</td>" +
+                    "<td>" +
+                    (item.spec || "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (item.moq || "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (up ? fmt(up) : "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (disc ? disc + "%" : "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (np ? fmt(np) : "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (tr ? fmt(tr) : "—") +
+                    "</td>" +
+                    '<td class="r">' +
+                    (item.delivery || "—") +
+                    "</td>";
+                tbody.appendChild(row);
+            });
+
+            setText("q-total", grandTotal ? fmt(grandTotal) : "—");
+            setText("q-total-moq", totalMOQ);
+            setText("q-tax", v("terms-tax"));
+            setText("q-payment", v("terms-payment"));
+            setText("q-validity2", v("terms-validity2"));
+            setText("q-delivery", v("terms-delivery"));
+            setText("q-sign-company", v("sign-company"));
+            setText("q-sign-name", v("sign-name"));
+            setText("q-sign-designation", v("sign-designation"));
+
+            const out = document.getElementById("quotation-output");
+            out.style.display = "block";
+            out.scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("pdf-btn").disabled = false;
+        }
+
+
+
+/* =========================================
+  BASE64 / COMPRESSION HELPERS
+  Used to pack the full quotation JSON into
+  the PDF's Keywords metadata field, and to
+  unpack it again when a PDF is re-uploaded.
+  ========================================= */
+
+function arrayBufferToBase64(buf) {
+    let binary = "";
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+}
+
+function base64ToArrayBuffer(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+}
+
+function unicodeToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+}
+
+function base64ToUnicode(b64) {
+    return decodeURIComponent(escape(atob(b64)));
+}
+
+async function packDataForPdf(obj) {
+    const json = JSON.stringify(obj);
+    if (typeof CompressionStream !== "undefined") {
+        try {
+            const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+            const buf = await new Response(stream).arrayBuffer();
+            return "GZ:" + arrayBufferToBase64(buf);
+        } catch (e) {
+            /* fall through to plain encoding below */
+        }
+    }
+    return "RAW:" + unicodeToBase64(json);
+}
+
+async function unpackDataFromPdf(packed) {
+    if (packed.indexOf("GZ:") === 0) {
+        const buf = base64ToArrayBuffer(packed.slice(3));
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+        const text = await new Response(stream).text();
+        return JSON.parse(text);
+    }
+    if (packed.indexOf("RAW:") === 0) {
+        return JSON.parse(base64ToUnicode(packed.slice(4)));
+    }
+    throw new Error("Unrecognized embedded data format");
+}
+
+/* =========================================
+  LOAD A QUOTATION BACK FROM AN UPLOADED PDF
+  ========================================= */
+
+async function handleQuotationPdfUpload(file) {
+    if (!file) return;
+    try {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        /* latin1 decode = 1 byte -> 1 char, so we can safely scan the
+           raw PDF bytes for our marker without corrupting anything */
+        const text = new TextDecoder("latin1").decode(bytes);
+
+        const startTag = "TMSQDATA_V1[";
+        const endTag = "]TMSQDATA_END";
+        const startIdx = text.indexOf(startTag);
+        if (startIdx === -1) {
+            alert(
+                "This PDF doesn't contain any TMS Quotation data (it wasn't generated by this app, or was created before this feature was added). You'll need to enter the details manually.",
+            );
+            return;
+        }
+        const afterStart = startIdx + startTag.length;
+        const endIdx = text.indexOf(endTag, afterStart);
+        if (endIdx === -1) {
+            alert("Couldn't read the embedded quotation data — the PDF may be corrupted or was edited by another program.");
+            return;
+        }
+
+        /* strip any stray whitespace/line-breaks a PDF writer may have
+           inserted while wrapping the long metadata string */
+        const packed = text.slice(afterStart, endIdx).replace(/[^A-Za-z0-9+/=:]/g, "");
+
+        const qData = await unpackDataFromPdf(packed);
+
+        applyQuotationData(qData);
+        editingQuotationId = qData.id || Date.now();
+
+        showSection("create-section");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        alert("Quotation loaded from PDF ✅ You can edit it and click Save to store it here.");
+    } catch (err) {
+        console.error(err);
+        alert("Could not read this PDF: " + err.message);
+    }
+}
+
+/* =========================================
+  BACKUP / RESTORE ALL APP DATA
+  Downloads a JSON file to the laptop/phone's
+  own storage (Downloads folder) so quotations
+  and the customer directory survive even if
+  the browser's local storage is ever cleared,
+  and can be moved to another device.
+  ========================================= */
+
+function exportBackup() {
+    const backup = {
+        type: "tms-quotation-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        completedQuotations: JSON.parse(localStorage.getItem("completedQuotations")) || [],
+        customerDirectory: JSON.parse(localStorage.getItem("customerDirectory")) || {},
+    };
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "TMS-Quotation-Backup-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function handleRestoreBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+        try {
+            const backup = JSON.parse(reader.result);
+            const incomingQuotations = backup.completedQuotations || [];
+            const incomingDirectory = backup.customerDirectory || {};
+
+            if (!Array.isArray(incomingQuotations)) {
+                throw new Error("This doesn't look like a TMS Quotation backup file.");
+            }
+
+            let quotations = JSON.parse(localStorage.getItem("completedQuotations")) || [];
+            let added = 0,
+                updated = 0;
+
+            incomingQuotations.forEach((q) => {
+                const idx = quotations.findIndex((existing) => existing.id === q.id);
+                if (idx > -1) {
+                    quotations[idx] = q;
+                    updated++;
+                } else {
+                    quotations.push(q);
+                    added++;
+                }
+            });
+
+            localStorage.setItem("completedQuotations", JSON.stringify(quotations));
+
+            const dir = JSON.parse(localStorage.getItem("customerDirectory")) || {};
+            Object.assign(dir, incomingDirectory);
+            localStorage.setItem("customerDirectory", JSON.stringify(dir));
+            renderCustomerDatalist();
+
+            alert(
+                "Backup restored ✅\n" + added + " new quotation(s) added, " + updated + " updated.",
+            );
+
+            loadCompletedQuotations();
+        } catch (err) {
+            console.error(err);
+            alert("Could not restore this backup: " + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+async function downloadPDF() {
+
+    /* ── guard ── */
+    const quotation = document.getElementById("quotation-output");
+    if (!quotation || quotation.style.display === "none") {
+        alert("Please click Generate Preview first.");
+        return;
+    }
+
+    const overlay = document.getElementById("loading-overlay");
+    overlay.classList.add("show");
+    document.getElementById("pdf-btn").disabled = true;
+
+    try {
+        await new Promise(r => setTimeout(r, 200));
+
+        /* ════════════════════════════════════════════════════
+           CONSTANTS
+        ════════════════════════════════════════════════════ */
+        const A4_W    = 210;   // mm
+        const A4_H    = 297;   // mm
+        const ML      = 10;    // left margin mm
+        const MR      = 10;    // right margin mm
+        const MT      = 12;    // top margin mm
+        const MB      = 12;    // bottom margin mm
+        const CW      = A4_W - ML - MR;  // content width  = 190 mm
+        const BOTTOM  = A4_H - MB;       // max Y before new page
+
+        /* colour helpers */
+        const BLUE  = [26,  79,  160];
+        const LBLUE = [180, 200, 235];
+        const DARK  = [17,  24,  39];
+        const GREY  = [107, 114, 128];
+        const GREEN = [22,  101, 52];
+        const BGBLUE= [239, 246, 255];
+        const WHITE = [255, 255, 255];
+        const BGGREEN=[240, 253, 244];
+
+        /* ════════════════════════════════════════════════════
+           PDF INSTANCE
+        ════════════════════════════════════════════════════ */
+        const pdf = new jsPDF("p", "mm", "a4");
+
+        /* ── border drawn on every page ── */
+        function drawBorder() {
+            pdf.setDrawColor(...BLUE);
+            pdf.setLineWidth(0.5);
+            pdf.rect(4, 4, 202, 289);
+            pdf.setDrawColor(...LBLUE);
+            pdf.setLineWidth(0.2);
+            pdf.rect(5.2, 5.2, 199.6, 286.6);
+        }
+
+        /* ── open a new page ── */
+        let curY = MT;
+        function newPage() {
+            pdf.addPage();
+            drawBorder();
+            curY = MT;
+        }
+
+        /* ── ensure there is at least `need` mm before bottom ── */
+        function ensureSpace(need) {
+            if (curY + need > BOTTOM) newPage();
+        }
+
+        /* ════════════════════════════════════════════════════
+           COLLECT DATA FROM DOM
+        ════════════════════════════════════════════════════ */
+        /* sanitise: replace rupee symbol + chars unsupported by jsPDF helvetica */
+        function pdfText(raw) {
+            return (raw || "")
+                .replace(/₹[\u202f\u00a0 ]*/g, " Rs.")
+                .replace(/\u2013/g, "-").replace(/\u2014/g, "-")
+                .replace(/\u00d7/g, "x").replace(/\u00d8/g, "O")
+                .replace(/[^\x00-\x7E]/g, "")
+                .trim();
+        }
+
+        const toName   = pdfText(v("to-name"))    || "-";
+        const toAddr1  = pdfText(v("to-addr1"))   || "";
+        const toAddr2  = pdfText(v("to-addr2"))   || "";
+        const toState  = pdfText(v("to-state"))   || "";
+        const metaNo   = pdfText(v("meta-no"))    || "-";
+        const metaDate = document.getElementById("q-meta-date")  ? pdfText(document.getElementById("q-meta-date").textContent)  : "-";
+        const metaDate1= document.getElementById("q-meta-date1") ? pdfText(document.getElementById("q-meta-date1").textContent) : "-";
+        const metaAttn = pdfText(v("meta-attn"))  || "-";
+        const metaDesig= pdfText(v("meta-desig")) || "-";
+        const metaEnq  = pdfText(v("meta-enq"))   || "-";
+        const subject  = pdfText(v("meta-subject")) || "";
+        const tax      = pdfText(v("terms-tax"));
+        const payment  = pdfText(v("terms-payment"));
+        const validity = pdfText(v("terms-validity2"));
+        const delivery = pdfText(v("terms-delivery"));
+        const signCo   = pdfText(v("sign-company"));
+        const signName = pdfText(v("sign-name"));
+        const signDesig= pdfText(v("sign-designation"));
+
+        /* table rows from #q-items */
+        const tbody = document.getElementById("q-items");
+        const rows  = [];
+        tbody.querySelectorAll("tr").forEach(tr => {
+            const tds = tr.querySelectorAll("td");
+            if (tds.length >= 9) {
+                rows.push({
+                    sno      : pdfText(tds[0].textContent),
+                    code     : pdfText(tds[1].textContent),
+                    spec     : pdfText(tds[2].textContent),
+                    moq      : pdfText(tds[3].textContent),
+                    listPrice: pdfText(tds[4].textContent),
+                    disc     : pdfText(tds[5].textContent),
+                    netPrice : pdfText(tds[6].textContent),
+                    totalRate: pdfText(tds[7].textContent),
+                    deliv    : pdfText(tds[8].textContent),
+                });
+            }
+        });
+        const grandTotal = pdfText(document.getElementById("q-total") ? document.getElementById("q-total").textContent : "—");
+const totalMOQ =
+    pdfText(
+        document.getElementById("q-total-moq")
+            ? document.getElementById("q-total-moq").textContent
+            : "0"
+    );
+        /* ════════════════════════════════════════════════════
+           PAGE 1 — HEADER (logo + company info)
+        ════════════════════════════════════════════════════ */
+        drawBorder();
+
+        /* Embed logo image on the left side of header */
+        const logoImg = document.querySelector(".q-logo-wrap img");
+        if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+            try {
+                const lCanvas = document.createElement("canvas");
+                lCanvas.width  = logoImg.naturalWidth;
+                lCanvas.height = logoImg.naturalHeight;
+                const lCtx = lCanvas.getContext("2d");
+                lCtx.drawImage(logoImg, 0, 0);
+                const lData = lCanvas.toDataURL("image/png");
+                const lH    = 18;  // fixed height in mm
+                const lW    = (logoImg.naturalWidth * lH) / logoImg.naturalHeight;
+                pdf.addImage(lData, "PNG", ML, curY, lW, lH);
+            } catch(e) { /* cross-origin — skip */ }
+        }
+
+        /* Company name right-aligned */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(...BLUE);
+        pdf.text("TULIPS MACHINING SOLUTIONS", A4_W - MR, curY + 4, { align:"right" });
+
+        pdf.setFont("helvetica","normal");
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(...DARK);
+        const coLines = [
+            "SF No 244, Palkarathottam, Opp. Sri Vignesh Nagar,",
+            "Jeeva Nagar, Cheran Managar, Villankurichi, Coimbatore - 641 035",
+            "Phone: +91-0422 316 1934  |  Mobile: 6379510936 / 7845843225",
+            "E-Mail: uthaya@tulipsmachining.com  |  GST No: 33BRHPA9794E1ZO"
+        ];
+        let hY = curY + 9;
+        coLines.forEach(line => {
+            pdf.text(line, A4_W - MR, hY, { align:"right" });
+            hY += 4;
+        });
+
+        curY = hY + 2;
+
+        /* Blue separator line */
+        pdf.setDrawColor(...BLUE);
+        pdf.setLineWidth(0.8);
+        pdf.line(ML, curY, A4_W - MR, curY);
+        curY += 5;
+
+        /* ════════════════════════════════════════════════════
+           TO BOX  +  META BOX  (side by side)
+        ════════════════════════════════════════════════════ */
+        const toBoxW   = CW * 0.56;
+        const metaBoxW = CW * 0.40;
+        const metaBoxX = ML + CW - metaBoxW;
+        const boxTop   = curY;
+
+        /* TO box border */
+        pdf.setDrawColor(209, 213, 219);
+        pdf.setLineWidth(0.3);
+        pdf.rect(ML, boxTop, toBoxW, 36);
+
+        /* TO label */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(6.5);
+        pdf.setTextColor(...BLUE);
+        pdf.text("TO", ML + 3, boxTop + 5);
+
+        /* TO name */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(...DARK);
+        pdf.text(toName, ML + 3, boxTop + 10);
+
+        /* TO address */
+        pdf.setFont("helvetica","normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(55, 65, 81);
+        let aY = boxTop + 15;
+        [toAddr1, toAddr2, toState].filter(Boolean).forEach(line => {
+            pdf.text(line, ML + 3, aY);
+            aY += 4;
+        });
+
+        /* META box border */
+        pdf.setDrawColor(209, 213, 219);
+        pdf.rect(metaBoxX, boxTop, metaBoxW, 36);
+
+        /* META label */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(6.5);
+        pdf.setTextColor(...BLUE);
+        pdf.text("QUOTATION INFO", metaBoxX + 3, boxTop + 5);
+
+        /* META rows */
+        const metaRows = [
+            ["Quotation No.", metaNo],
+            ["Date",          metaDate],
+            ["Enq. Date",     metaDate1],
+            ["Kind Attn",     metaAttn],
+            ["Designation",   metaDesig],
+            ["Enq. Ref.",     metaEnq],
+        ];
+        let mY = boxTop + 10;
+        pdf.setFontSize(7.5);
+        metaRows.forEach(([key, val]) => {
+            pdf.setFont("helvetica","normal");
+            pdf.setTextColor(...GREY);
+            pdf.text(key, metaBoxX + 3, mY);
+            pdf.setFont("helvetica","bold");
+            pdf.setTextColor(...DARK);
+            pdf.text(String(val), metaBoxX + metaBoxW - 3, mY, { align:"right", maxWidth: metaBoxW - 40 });
+            mY += 4.5;
+        });
+
+        curY = boxTop + 38;
+
+        /* ════════════════════════════════════════════════════
+           SUBJECT BAR
+        ════════════════════════════════════════════════════ */
+        ensureSpace(10);
+        pdf.setFillColor(...BGBLUE);
+        pdf.setDrawColor(...BLUE);
+        pdf.setLineWidth(0);
+        pdf.rect(ML, curY, CW, 8, "F");
+        pdf.setDrawColor(...BLUE);
+        pdf.setLineWidth(0.8);
+        pdf.line(ML, curY, ML, curY + 8);
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(...BLUE);
+        pdf.text("Sub: " + subject, ML + 4, curY + 5.5);
+        curY += 11;
+
+        /* ════════════════════════════════════════════════════
+           TABLE
+           Columns: S.No | Product Code | Specification |
+                    MOQ | List Price | Disc% | Net Price |
+                    Total Rate | Delivery
+        ════════════════════════════════════════════════════ */
+
+        /* column widths in mm (must sum to CW = 190) */
+        const COL = [7, 26, 46, 14, 19, 13, 19, 21, 25];  // 190 total — MOQ widened for clarity
+        const COL_X = [];
+        let cx = ML;
+        COL.forEach(w => { COL_X.push(cx); cx += w; });
+
+        const COL_HEADS = ["S.No","Product Code","Specification","MOQ","List Price","Disc %","Net Price","Total Rate","Delivery"];
+        const COL_ALIGN = ["center","left","left","right","right","right","right","right","right"];
+
+        const ROW_H   = 5.5;   // mm per table data row (minimum)
+        const HEAD_H  = 8;     // mm for header row
+
+        /* ── draw table header on current page ── */
+        function drawTableHeader() {
+            ensureSpace(HEAD_H + ROW_H);
+            pdf.setFillColor(...BLUE);
+            pdf.rect(ML, curY, CW, HEAD_H, "F");
+            pdf.setFont("helvetica","bold");
+            pdf.setFontSize(6.5);
+            pdf.setTextColor(...WHITE);
+            COL_HEADS.forEach((h, i) => {
+                const cx2 = COL_ALIGN[i] === "center"  ? COL_X[i] + COL[i]/2 :
+                            COL_ALIGN[i] === "right"   ? COL_X[i] + COL[i] - 1.5 :
+                                                          COL_X[i] + 1.5;
+                pdf.text(h, cx2, curY + HEAD_H/2 + 2, { align: COL_ALIGN[i], baseline:"middle" });
+                /* vertical dividers */
+                if (i > 0) {
+                    pdf.setDrawColor(255,255,255,0.3);
+                    pdf.setLineWidth(0.1);
+                    pdf.line(COL_X[i], curY, COL_X[i], curY + HEAD_H);
+                }
+            });
+            curY += HEAD_H;
+        }
+
+        drawTableHeader();
+
+        /* ── draw a single data row ── */
+        function drawRow(r, idx) {
+            /* measure needed height — spec column may wrap */
+            const specLines = pdf.splitTextToSize(r.spec, COL[2] - 2.5);
+            const codeLines = pdf.splitTextToSize(r.code, COL[1] - 2.5);
+            const lineCount = Math.max(specLines.length, codeLines.length, 1);
+            const rh = Math.max(ROW_H, lineCount * 3.6 + 2.5);
+
+            /* page-break BEFORE drawing this row */
+            if (curY + rh > BOTTOM) {
+                newPage();
+                drawTableHeader();
+            }
+
+            /* alternating row background */
+            if (idx % 2 === 1) {
+                pdf.setFillColor(249, 250, 251);
+                pdf.rect(ML, curY, CW, rh, "F");
+            }
+
+            /* cell borders */
+            pdf.setDrawColor(236, 236, 236);
+            pdf.setLineWidth(0.2);
+            pdf.rect(ML, curY, CW, rh);
+            COL_X.forEach((x, i) => {
+                if (i > 0) pdf.line(x, curY, x, curY + rh);
+            });
+
+            const textY = curY + rh / 2;
+
+            /* S.No — bold blue */
+            pdf.setFont("helvetica","bold");
+            pdf.setFontSize(7.5);
+            pdf.setTextColor(...BLUE);
+            pdf.text(r.sno, COL_X[0] + COL[0]/2, textY, { align:"center", baseline:"middle" });
+
+            /* Product Code — may wrap */
+            pdf.setFont("helvetica","normal");
+            pdf.setFontSize(7);
+            pdf.setTextColor(...DARK);
+            if (codeLines.length > 1) {
+                const startY = curY + (rh - (codeLines.length - 1) * 3.6) / 2;
+                codeLines.forEach((line, li) => {
+                    pdf.text(line, COL_X[1] + 1.5, startY + li * 3.6, { baseline:"middle" });
+                });
+            } else {
+                pdf.text(r.code, COL_X[1] + 1.5, textY, { baseline:"middle" });
+            }
+
+            /* Specification — wraps */
+            if (specLines.length > 1) {
+                const startY = curY + (rh - (specLines.length - 1) * 3.6) / 2;
+                specLines.forEach((line, li) => {
+                    pdf.text(line, COL_X[2] + 1.5, startY + li * 3.6, { baseline:"middle" });
+                });
+            } else {
+                pdf.text(r.spec, COL_X[2] + 1.5, textY, { baseline:"middle" });
+            }
+
+            /* Numeric / right-aligned cells */
+            const rightCells = [
+                [3, r.moq],
+                [4, r.listPrice],
+                [5, r.disc],
+                [6, r.netPrice],
+                [7, r.totalRate],
+                [8, r.deliv],
+            ];
+            rightCells.forEach(([ci, val]) => {
+                pdf.text(String(val), COL_X[ci] + COL[ci] - 1.5, textY, { align:"right", baseline:"middle" });
+            });
+
+            curY += rh;
+        }
+
+        /* ── render all rows ── */
+        rows.forEach((r, idx) => drawRow(r, idx));
+
+        /* ── grand total footer row ── */
+        ensureSpace(8);
+        pdf.setFillColor(...BGBLUE);
+        pdf.rect(ML, curY, CW, 8, "F");
+        pdf.setDrawColor(220, 220, 220);
+        pdf.setLineWidth(0.2);
+        pdf.rect(ML, curY, CW, 8);
+        /* "Grand Total" label spanning cols 1-6 */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(8.5);
+        // pdf.setTextColor(...BLUE);
+        // pdf.text("Grand Total", COL_X[6] - 1.5, curY + 4.5, { align:"right", baseline:"middle" });
+        // /* value spanning Total Rate + Delivery cols (cols 7+8) for enough room */
+        // pdf.setTextColor(...GREEN);
+        // pdf.setFontSize(9);
+        // const gtRight = COL_X[8] + COL[8] - 1.5;  // right edge of last column
+        // pdf.text(grandTotal, gtRight, curY + 4.5, { align:"right", baseline:"middle" });
+        // curY += 10;
+
+       // ===== Total Row (Same as HTML Preview) =====
+pdf.setFontSize(9);
+
+// Total MOQ Label
+pdf.setTextColor(...BLUE);
+pdf.text("Total MOQ", COL_X[3] - 2, curY + 4.5, {
+    align: "right",
+    baseline: "middle"
+});
+
+// Total MOQ Value (MOQ column)
+pdf.setTextColor(...GREEN);
+pdf.text(String(totalMOQ), COL_X[4] - 3, curY + 4.5, {
+    align: "right",
+    baseline: "middle"
+});
+
+// Grand Total Label
+pdf.setTextColor(...BLUE);
+pdf.text("Grand Total", COL_X[7] - 2, curY + 4.5, {
+    align: "right",
+    baseline: "middle"
+});
+
+// Grand Total Value
+const gtRight = COL_X[8] + COL[8] - 1.5;
+
+pdf.setTextColor(...GREEN);
+pdf.text(grandTotal, gtRight, curY + 4.5, {
+    align: "right",
+    baseline: "middle"
+});
+
+curY += 10;
+
+        /* ════════════════════════════════════════════════════
+           TERMS OF SUPPLY
+        ════════════════════════════════════════════════════ */
+        ensureSpace(30);
+        pdf.setFillColor(250, 250, 250);
+        pdf.setDrawColor(229, 231, 235);
+        pdf.setLineWidth(0.3);
+        pdf.rect(ML, curY, CW, 28, "F");
+        pdf.rect(ML, curY, CW, 28);
+
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...DARK);
+        pdf.text("Terms of Supply", ML + 3, curY + 5);
+
+        const termRows = [
+            ["Sales Tax",         tax],
+            ["Payment",           payment],
+            ["Validity",          validity],
+            ["Delivery Charges",  delivery],
+        ];
+        let tY = curY + 10;
+        termRows.forEach(([key, val]) => {
+            pdf.setFont("helvetica","normal");
+            pdf.setFontSize(7.5);
+            pdf.setTextColor(...GREY);
+            pdf.text(key, ML + 3, tY);
+            pdf.setFont("helvetica","bold");
+            pdf.setTextColor(...DARK);
+            pdf.text(": " + val, ML + 35, tY);
+            tY += 4.5;
+        });
+
+        /* Signatory block right side */
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...DARK);
+        pdf.text("For " + signCo, A4_W - MR - 3, curY + 10, { align:"right" });
+        pdf.setFont("helvetica","normal");
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(55, 65, 81);
+        pdf.text(signName,  A4_W - MR - 3, curY + 16, { align:"right" });
+        pdf.text(signDesig, A4_W - MR - 3, curY + 21, { align:"right" });
+
+        curY += 31;
+
+        /* ════════════════════════════════════════════════════
+           FOOTER — "Authorised Distributor" label (text only)
+           The brand image is captured and placed below
+        ════════════════════════════════════════════════════ */
+        ensureSpace(20);
+
+        /* thin top border line */
+        pdf.setDrawColor(229, 231, 235);
+        pdf.setLineWidth(0.3);
+        pdf.line(ML, curY, A4_W - MR, curY);
+        curY += 4;
+
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(7);
+        pdf.setTextColor(...DARK);
+        pdf.text("AUTHORISED DISTRIBUTOR", A4_W / 2, curY, { align:"center" });
+        curY += 4;
+
+        /* capture the brand logo image and embed it */
+        const footerEl = document.getElementById("quotation-footer");
+        const footerImg = footerEl ? footerEl.querySelector("img") : null;
+        if (footerImg && footerImg.complete && footerImg.naturalWidth > 0) {
+            try {
+                const fCanvas = document.createElement("canvas");
+                fCanvas.width  = footerImg.naturalWidth;
+                fCanvas.height = footerImg.naturalHeight;
+                const fCtx = fCanvas.getContext("2d");
+                fCtx.drawImage(footerImg, 0, 0);
+                const fData = fCanvas.toDataURL("image/png");
+                const fW    = 60;
+                const fH    = (footerImg.naturalHeight * fW) / footerImg.naturalWidth;
+                ensureSpace(fH + 4);
+                pdf.addImage(fData, "PNG", (A4_W - fW) / 2, curY, fW, fH);
+                curY += fH + 4;
+            } catch(e) { /* cross-origin image — skip silently */ }
+        }
+
+        /* ════════════════════════════════════════════════════
+           EMBED EDITABLE DATA
+           Packs the full quotation (customer, address, items,
+           terms, etc.) into the PDF's own metadata so the same
+           file can later be uploaded — even on another device —
+           to make it editable again via "Load From PDF".
+        ════════════════════════════════════════════════════ */
+        try {
+            const qDataForEmbed = collectQuotationData();
+            const packed = await packDataForPdf(qDataForEmbed);
+            pdf.setProperties({
+                keywords: "TMSQDATA_V1[" + packed + "]TMSQDATA_END",
+            });
+        } catch (embedErr) {
+            console.warn("Could not embed editable data into PDF:", embedErr);
+        }
+
+        /* ════════════════════════════════════════════════════
+           SAVE
+        ════════════════════════════════════════════════════ */
+        const qno   = v("meta-no") || "quotation";
+         const sign  = v("sign-name").charAt(0).toUpperCase()
+        const cname = (v("to-name") || "customer")
+                        .replace(/[^a-zA-Z0-9]/g, "-")
+                        .substring(0, 25);
+        pdf.save(qno + "-" + sign +"-"+ cname + ".pdf");
+
+    } catch (err) {
+        console.error(err);
+        alert("PDF generation failed: " + err.message);
+    } finally {
+        overlay.classList.remove("show");
+        document.getElementById("pdf-btn").disabled = false;
+    }
+}
+
+
+/* ── init ── */
+        (function init() {
+            renderCustomerDatalist();
+            document.getElementById("meta-date").value = new Date()
+                .toISOString()
+                .split("T")[0];
+            document.getElementById("meta-date1").value = new Date()
+                .toISOString()
+                .split("T")[0];
+            var pre = [
+                [
+                    "Solid Carbide Step Drill RH Art/Drg Nr. 89815",
+                    "Ø0.9×10×90 · Ø2.5×22 · Ø4×98, PT 130, 4-Facet, X-Thinned Z=2 Un-coated",
+                    "5",
+                    "2850",
+                    "10",
+                    "3 Weeks",
+                ], 
+
+            ];
+            pre.forEach((p) => addItem(p[0], p[1], p[2], p[3], p[4], p[5]));
+        })();
+    </script>
+    <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(function (reg) {
+    /* pick up new deployments automatically instead of serving a stale cached version */
+    reg.update();
+  });
+}
+</script>
+</body>
+
+</html>
